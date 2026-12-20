@@ -8,7 +8,7 @@ color: slate
 # Background photo; cards frost it with cardBlur (cardBlur is incompatible
 # with background blur/saturate/brightness filters)
 background:
-  image: https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=2560&q=80
+  image: /images/background.jpg
 cardBlur: xs
 cardStyle: hairline
 headerStyle: clean

@@ -26,6 +26,7 @@ services:
     #   - 127.0.0.1:3000:3000, # exposed though reverse proxy
     volumes:
       - ./homepage/config:/app/config
+      - ./images:/app/public/images:ro # local background images, referenced as /images/<file>
       - docker-socket-proxy:/var/run/docker-proxy # mount the docker socket proxy
       - podman-socket-proxy:/var/run/podman-proxy # mount the podman socket proxy
     environment:
