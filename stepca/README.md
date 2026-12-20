@@ -121,8 +121,8 @@ docker compose cp stepca/service-certs/localhost.key firefox:/config/ssl/cert.ke
 docker compose restart --no-deps firefox
 ```
 
-Run those commands from the repository root. The distribution script still targets
-the old Firefox host-mounted configuration and does not populate its named volume.
+`./distribute-certs.zsh` copies the certificate to Obsidian's host-mounted
+config and into the running Firefox container, then restarts Firefox.
 
 Traefik expects `traefik/traefik/service-certs/localhost.pem` and `localhost.key`.
 Copy the server certificate there as `localhost.pem`. If this directory is a symlink

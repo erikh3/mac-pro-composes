@@ -51,8 +51,10 @@ services:
       homepage.icon: obsidian.svg # https://gethomepage.dev/configs/services/#icons
       homepage.href: "https://localhost:${HOST_PORT:-3001}/"  # direct access, better performance
       homepage.description: "Personal knowledge data lake"
+    # probe the Selkies web client (any HTTP status, incl. 401 basic-auth, means it is up);
+    # running the GUI binary as root for `obsidian version` exits 1 under the new image
     healthcheck:
-      test: ["CMD", "obsidian", "version"]
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://127.0.0.1:3000/"]
       interval: 10s
       timeout: 5s
       retries: 10
