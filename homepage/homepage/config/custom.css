@@ -1,0 +1,86 @@
+/* macOS 17 Liquid Glass: light, translucent, frosted cards with specular
+   highlights, over a slowly drifting background photo. The card frost comes
+   from settings.yaml (cardBlur); the drift comes from custom.js tagging the
+   background DIV with .liquid-glass-bg. */
+
+.liquid-glass-bg {
+  /* Drift via background-position, not transform: a transformed background
+     makes backdrop-filter cards paint a hard seam where the blur snapshot
+     ends. background-size > 100% keeps the edges covered while panning. */
+  background-size: 115% 115%;
+  animation: liquid-glass-drift 12s ease-in-out infinite alternate;
+}
+
+@keyframes liquid-glass-drift {
+  from {
+    background-position: 38% 42%;
+  }
+  to {
+    background-position: 62% 58%;
+  }
+}
+
+/* Search bar: same Liquid Glass material as the cards, taller than the
+   default h-8 wrapper. */
+form.information-widget-search > div {
+  height: 48px !important;
+}
+
+input[aria-label="Search…"] {
+  height: 48px !important;
+  background: rgba(255, 255, 255, 0.35) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15) !important;
+  color: #0f172a !important;
+}
+
+input[aria-label="Search…"]::placeholder {
+  color: rgba(15, 23, 42, 0.6) !important;
+}
+
+/* Container stat tiles (CPU/MEM/RX/TX): dark enough to read over the
+   bright photo. */
+.service-card .service-block {
+  background: rgba(15, 23, 42, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+/* The status dot has its own hover background; hovering it must not paint a
+   box over part of the card. */
+.service-card .docker-status:hover,
+.service-card .service-tag:hover {
+  background: transparent !important;
+}
+.service-card .service-name,
+.service-card .service-description {
+  color: #0f172a !important;
+}
+
+.service-card .service-description {
+  color: #334155 !important;
+}
+
+.service-card {
+  background: rgba(255, 255, 255, 0.35) !important;
+}
+.service-card {
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.15) !important;
+  transition: background 0.2s ease, transform 0.2s ease !important;
+}
+
+.service-card:hover {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+.service-group-name {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45);
+}
