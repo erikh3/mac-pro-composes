@@ -1,30 +1,32 @@
 # stepca certificates
 
-~~Replace certificates from `service-certs` to `firefox/config/ssl`.~~
+Firefox uses the named volume `firefox-config` mounted at `/config`, so copy
+certificates into the running container and restart it:
 
 ```shell
-cd stepca && ./distribute-certs.zsh
+docker compose cp stepca/service-certs/localhost.crt firefox:/config/ssl/cert.pem
+docker compose cp stepca/service-certs/localhost.key firefox:/config/ssl/cert.key
+docker compose restart --no-deps firefox
 ```
 
 # Mozilla profile
 
-The `/config` directory in the container contains `.mozilla` subdirectory which holds Firefox profile.
-`.mozilla` is mounted as a named volume, `/config` is set up as host mount. Make sure both are in sync.
-
-If you nuke `/config` also nuke `mozilla-data` volume. Otherwise you get missing profile error.
+The `/config` directory in the container holds the Firefox profile under
+`.config/mozilla/firefox/<profile>.default-release` and the native-messaging
+host manifests under `.mozilla/native-messaging-hosts`.
 
 # Tips
 
 To toggle (show/hide) title bar (draggable window) inside use `Ctrl` + `Shift` + `d`.
 
-When you cannot connect to KASM VNC, nuke currently open tabs.
+When you cannot connect to the Selkies web client, nuke currently open tabs.
 
 >[!note]
 > Edit the file path.
 
 ```shell
 # exec into firefox container
-rm /config/.mozilla/firefox/qoz63v3q.default-release/sessionstore-backups/*.jsonlz4
+rm /config/.config/mozilla/firefox/*.default-release/sessionstore-backups/*.jsonlz4
 ```
 
 ## Dwhelper companion app

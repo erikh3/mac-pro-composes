@@ -1,7 +1,14 @@
 #!/usr/bin/env zsh
 
-CERT_FILE_PATH="service-certs/localhost.crt"
-KEY_FILE_PATH="service-certs/localhost.key"
+# Distribute stepca/service-certs/localhost.{crt,key} to the desktop containers.
+# Obsidian mounts ./obsidian/config on the host, so copy there.
+# Firefox uses the named volume firefox-config:/config, so copy into the
+# running container and restart it to pick up the new certificate.
+
+cd "$(dirname "$0")/.."
+
+CERT_FILE_PATH="stepca/service-certs/localhost.crt"
+KEY_FILE_PATH="stepca/service-certs/localhost.key"
 
 if [[ ! -f "$CERT_FILE_PATH" ]]; then
   echo "No $CERT_FILE_PATH found, generate certificate & key first."
@@ -13,35 +20,13 @@ if [[ ! -f "$KEY_FILE_PATH" ]]; then
   exit 1
 fi
 
-# Distribute the certs to the right places
-
 BACKUP_DATE=$(date +"%Y-%m-%dT%H:%M:%S")
 
-# Firefox
-
-FIREFOX_SSL_PATH="firefox/firefox/config/ssl"
-FIREFOX_CERT_PATH="../$FIREFOX_SSL_PATH/cert.pem"
-FIREFOX_KEY_PATH="../$FIREFOX_SSL_PATH/cert.key"
-
-echo "Distributing certificate to $FIREFOX_SSL_PATH"
-
-if [[ -f "$FIREFOX_CERT_PATH" ]]; then
-  echo "Backing up existing certificate at $FIREFOX_CERT_PATH => $FIREFOX_CERT_PATH.$BACKUP_DATE"
-  mv "$FIREFOX_CERT_PATH" "$FIREFOX_CERT_PATH.$BACKUP_DATE"
-fi
-cp "$CERT_FILE_PATH" "$FIREFOX_CERT_PATH"
-
-if [[ -f "$FIREFOX_KEY_PATH" ]]; then
-  echo "Backing up existing key at $FIREFOX_KEY_PATH => $FIREFOX_KEY_PATH.$BACKUP_DATE"
-  mv "$FIREFOX_KEY_PATH" "$FIREFOX_KEY_PATH.$BACKUP_DATE"
-fi
-cp "$KEY_FILE_PATH" "$FIREFOX_KEY_PATH"
-
-# Obsidian
+# Obsidian (host-mounted config)
 
 OBSIDIAN_SSL_PATH="obsidian/obsidian/config/ssl"
-OBSIDIAN_CERT_PATH="../$OBSIDIAN_SSL_PATH/cert.pem"
-OBSIDIAN_KEY_PATH="../$OBSIDIAN_SSL_PATH/cert.key"
+OBSIDIAN_CERT_PATH="$OBSIDIAN_SSL_PATH/cert.pem"
+OBSIDIAN_KEY_PATH="$OBSIDIAN_SSL_PATH/cert.key"
 
 echo "Distributing certificate to $OBSIDIAN_SSL_PATH"
 
@@ -56,3 +41,20 @@ if [[ -f "$OBSIDIAN_KEY_PATH" ]]; then
   mv "$OBSIDIAN_KEY_PATH" "$OBSIDIAN_KEY_PATH.$BACKUP_DATE"
 fi
 cp "$KEY_FILE_PATH" "$OBSIDIAN_KEY_PATH"
+
+# Firefox (named volume: copy into the running container)
+
+echo "Distributing certificate to firefox:/config/ssl"
+
+if ! docker compose cp "$CERT_FILE_PATH" firefox:/config/ssl/cert.pem; then
+  echo "WARNING: could not copy cert into firefox container (is it running?)."
+  echo "Copy manually: docker compose cp stepca/service-certs/localhost.crt firefox:/config/ssl/cert.pem"
+  exit 1
+fi
+
+if ! docker compose cp "$KEY_FILE_PATH" firefox:/config/ssl/cert.key; then
+  echo "WARNING: could not copy key into firefox container (is it running?)."
+  exit 1
+fi
+
+docker compose restart --no-deps firefox
